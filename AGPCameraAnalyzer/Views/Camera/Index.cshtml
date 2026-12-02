@@ -1,0 +1,497 @@
+﻿@model AGPCameraAnalyzer.Models.Dashboard
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+
+<style>
+    .dashboard-card {
+        border: 0;
+        border-radius: 12px;
+        transition: transform .2s;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .dashboard-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 27px;
+    }
+
+    .camera-feed {
+        background: #171717;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .camera-feed iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+        display: block;
+        background: #171717;
+    }
+
+    .camera-offline {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #aaa;
+        background: #171717;
+    }
+
+    .camera-status {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .feed-card {
+        border: 0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .feed-card .card-header {
+        background: #fff;
+        padding: 13px 16px;
+    }
+
+    .pending-alerts-card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #recentAlertsList {
+        max-height: calc(100vh - 210px);
+        min-height: 200px;
+        overflow-y: auto;
+    }
+
+    @@media (max-width: 991.98px) {
+        .pending-alerts-card {
+            position: static;
+        }
+
+        #recentAlertsList {
+            max-height: 400px;
+        }
+    }
+</style>
+
+
+
+<div class="container-fluid py-3 w-100">
+    <div class="row g-3">
+
+        <!-- LEFT SIDE: 75% -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 mb-3">
+
+                <small class="text-muted">
+                    <i class="bi bi-clock-history"></i>
+                    Since: <span id="countSince"></span>
+                </small>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <!-- CUSTOM DATE -->
+                    <input type="datetime-local"
+                           id="customCountDate"
+                           class="form-control form-control-sm"
+                           style="width:190px;" />
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-success"
+                            onclick="setCustomCount()">
+                        Apply
+                    </button>
+
+                    <!-- TODAY -->
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            onclick="setTodayCount()">
+                        <i class="bi bi-calendar-day"></i>
+                        Today
+                    </button>
+
+                    <!-- RESET -->
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="resetCount()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset
+                    </button>
+
+                </div>
+            </div>
+
+            <section class="col-lg-12">
+
+                <!-- SUMMARY CARDS -->
+                <div class="row g-3 mb-4">
+
+                    <!-- TOTAL ENTRY -->
+                    <div class="col-xl-4 col-md-4 col-sm-6">
+
+                        <div class="card dashboard-card shadow-sm h-100">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <p class="text-muted mb-2">
+                                            Total Entry
+                                        </p>
+
+                                        <h2 class="fw-bold mb-0" id="totalEntry">
+                                            0
+                                        </h2>
+
+                                        <small class="text-success">
+                                            <i class="bi bi-box-arrow-in-right"></i>
+                                            People Entered
+                                        </small>
+                                    </div>
+
+                                    <div class="dashboard-icon bg-success bg-opacity-10 text-success">
+                                        <i class="bi bi-box-arrow-in-right"></i>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- TOTAL EXIT -->
+                    <div class="col-xl-4 col-md-4 col-sm-6">
+
+                        <div class="card dashboard-card shadow-sm h-100">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <p class="text-muted mb-2">
+                                            Total Exit
+                                        </p>
+
+                                        <h2 class="fw-bold mb-0" id="totalExit">
+                                            0
+                                        </h2>
+
+                                        <small class="text-primary">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            People Exited
+                                        </small>
+                                    </div>
+
+                                    <div class="dashboard-icon bg-primary bg-opacity-10 text-primary">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- TOTAL ALERTS -->
+                    <div class="col-xl-4 col-md-4 col-sm-6">
+
+                        <div class="card dashboard-card shadow-sm h-100">
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <p class="text-muted mb-2">
+                                            Total Alerts
+                                        </p>
+
+                                        <h2 class="fw-bold mb-0" id="totalAlerts">
+                                            0
+                                        </h2>
+
+                                        <small class="text-danger">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                            Analytics Alerts
+                                        </small>
+                                    </div>
+
+                                    <div class="dashboard-icon bg-danger bg-opacity-10 text-danger">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LIVE CAMERA FEEDS HEADER -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div>
+                        <h5 class="mb-1">
+                            <i class="bi bi-camera-video"></i>
+                            Live Camera Feeds
+                        </h5>
+
+                        <small class="text-muted">
+                            Monitor connected cameras
+                        </small>
+                    </div>
+
+                    <span class="badge bg-dark">
+                        @(Model.Cameras?.Count() ?? 0)
+                    </span>
+
+                </div>
+
+
+                <!-- LIVE CAMERA FEEDS -->
+                <div class="row g-3">
+
+                    @if (Model.Cameras != null && Model.Cameras.Any())
+                    {
+                        foreach (var camera in Model.Cameras)
+                        {
+                            <div class="col-xl-6 col-lg-6 col-md-12">
+
+                                <div class="card feed-card shadow-sm h-100">
+
+                                    <!-- CAMERA HEADER -->
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+
+                                        <div>
+                                            <h6 class="mb-0 fw-semibold">
+                                                <i class="bi bi-camera-video-fill me-1"></i>
+                                                @camera.CameraName
+                                            </h6>
+                                        </div>
+
+                                        <div>
+                                            <span id="camera-status-@camera.CameraID"
+                                                  class="camera-status text-secondary">
+                                                <i class="bi bi-circle-fill"></i>
+                                                CHECKING...
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- CAMERA VIDEO -->
+                                    <div class="camera-feed">
+
+                                        @if (!string.IsNullOrWhiteSpace(camera.CameraStreamURL))
+                                        {
+                                            <img src="@camera.CameraStreamURL"
+                                                 alt="@camera.CameraName"
+                                                 class="w-100"
+                                                 style="aspect-ratio:16/9;object-fit:contain;background:#171717;"
+                                                 loading="lazy"
+                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+
+                                            <div class="camera-offline" style="display:none;">
+                                                <i class="bi bi-camera-video-off fs-1 mb-2"></i>
+                                                <h6>Camera Offline</h6>
+                                                <small>Stream is unavailable</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="camera-offline">
+                                                <i class="bi bi-camera-video-off fs-1 mb-2"></i>
+                                                <h6>Camera Offline</h6>
+                                            </div>
+                                        }
+
+                                    </div>
+
+
+                                    <!-- PERSON COUNT -->
+                                    <div class="card-body py-2">
+
+                                        <!-- TOTAL PERSON COUNT -->
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                            <span class="text-muted">
+                                                <i class="bi bi-people-fill me-1"></i>
+                                                Total Person in Camera
+                                            </span>
+
+                                            <span class="badge bg-primary fs-6"
+                                                  id="person-count-@camera.CameraID">
+                                                0
+                                            </span>
+
+                                        </div>
+
+                                        <!-- ZONE PERSON COUNTS -->
+                                        <div id="zone-count-@camera.CameraID">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12">
+
+                            <div class="card shadow-sm">
+                                <div class="card-body text-center py-5">
+
+                                    <i class="bi bi-camera-video-off fs-1 text-muted"></i>
+
+                                    <h5 class="mt-3">
+                                        No Cameras Configured
+                                    </h5>
+
+                                    <p class="text-muted mb-3">
+                                        Add cameras to display their live feeds here.
+                                    </p>
+
+                                    <a asp-controller="Camera"
+                                       asp-action="CameraList"
+                                       class="btn btn-primary">
+
+                                        <i class="bi bi-camera"></i>
+                                        Manage Cameras
+
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </section>
+        </div>
+
+        <!-- RIGHT SIDE: 25% -->
+        <div class="col-lg-3">
+            <div class="card pending-alerts-card shadow-sm border-0">
+                <div class="d-flex align-items-center justify-content-around gap-2">
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary alert-filter-btn"
+                            data-filter="0"
+                            onclick="alertFilter(0)">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        All
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary alert-filter-btn"
+                            data-filter="1"
+                            onclick="alertFilter(3)">
+                        Low
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-warning alert-filter-btn"
+                            data-filter="2"
+                            onclick="alertFilter(2)">
+                        Mid
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger alert-filter-btn"
+                            data-filter="3"
+                            onclick="alertFilter(1)">
+                        High
+                    </button>
+
+                </div>
+                
+
+                <!-- ALERT HEADER -->
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+                            Pending Alerts
+                        </h6>
+                    </div>
+
+                    <span class="badge bg-dark" id="recentAlertCount">
+                        0
+                    </span>
+
+                </div>
+
+
+                <!-- ALERT LIST -->
+                <div id="recentAlertsList"
+                     class="list-group list-group-flush">
+
+                    <div class="text-center text-muted py-5 px-3">
+                        Loading alerts…
+                    </div>
+
+                </div>
+
+
+                <!-- VIEW ALL ALERTS -->
+                <div class="card-footer bg-white text-center">
+
+                    <a asp-controller="Camera"
+                       asp-action="Alert"
+                       class="btn btn-sm btn-outline-primary w-100">
+
+                        View all alerts
+
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- CAMERA API CONFIGURATION -->
+<script>
+    const cameraApiBaseUrl = '@ViewBag.CameraApiBaseUrl';
+
+    const cameraIds = @Html.Raw(
+        System.Text.Json.JsonSerializer.Serialize(
+            Model.Cameras?.Select(x => x.CameraID) ?? Enumerable.Empty<int>()
+        )
+    );
+</script>
+
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script src="~/js/Dashboard.js" asp-append-version="true"></script>

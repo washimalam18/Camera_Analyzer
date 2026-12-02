@@ -1,0 +1,453 @@
+@model List<AGPCameraAnalyzer.Models.CameraEvent>
+
+@{
+    ViewData["Title"] = "Alerts";
+
+    var filters = ViewBag.Filters as AGPCameraAnalyzer.Models.CameraEvent?? new AGPCameraAnalyzer.Models.CameraEvent();
+
+}
+
+<div class="container-fluid mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="mb-1">Alerts</h3>
+        </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+
+            <form asp-action="FilterAlerts" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- STATUS -->
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+
+                        <select name="StatusFilter" class="form-select">
+                            <option value="-1" selected="@(filters.StatusFilter == -1)">All</option>
+                            <option value="0" selected="@(filters.StatusFilter == 0)">Pending</option>
+                            <option value="1" selected="@(filters.StatusFilter == 1)">Closed</option>
+                        </select>
+                    </div>
+
+                    <!-- EVENT TYPE -->
+                    <div class="col-md-2">
+                        <label class="form-label">Event Type</label>
+
+                        <select name="EventTypeFilter" class="form-select">
+                            <option value="-1" selected="@(filters.EventTypeFilter == -1)">All Events</option>
+                            <option value="0" selected="@(filters.EventTypeFilter == 0)">Entry</option>
+                            <option value="1" selected="@(filters.EventTypeFilter == 1)">Exit</option>
+                            <option value="2" selected="@(filters.EventTypeFilter == 2)">People exceed limit</option>
+                            <option value="3" selected="@(filters.EventTypeFilter == 3)">Person stays too long</option>
+                            <option value="4" selected="@(filters.EventTypeFilter == 4)">Presence during restricted hours</option>
+                        </select>
+                    </div>
+
+                    <!-- PRIORITY -->
+                    <div class="col-md-2">
+                        <label class="form-label">Priority</label>
+
+                        <select name="EventPriorityFilter" class="form-select">
+                            <option value="0" selected="@(filters.EventPriorityFilter == 0)">All Priorities</option>
+                            <option value="1" selected="@(filters.EventPriorityFilter == 3)">High</option>
+                            <option value="2" selected="@(filters.EventPriorityFilter == 2)">Medium</option>
+                            <option value="3" selected="@(filters.EventPriorityFilter == 1)">Low</option>
+                        </select>
+                    </div>
+
+                    <!-- FROM DATE -->
+                    <div class="col-md-2">
+                        <label class="form-label">From Date</label>
+
+                        <input type="date"
+                               name="FromDate"
+                               class="form-control"
+                               value="@(filters.FromDate?.ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <!-- TO DATE -->
+                    <div class="col-md-2">
+                        <label class="form-label">To Date</label>
+
+                        <input type="date"
+                               name="ToDate"
+                               class="form-control"
+                               value="@(filters.ToDate?.ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="col-md-2 d-flex gap-2">
+
+                        <button type="submit" class="btn btn-primary flex-fill">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+
+                        <a asp-action="Alert" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i> Clear
+                        </a>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- EVENT TABLE -->
+    <div class="card shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Camera</th>
+                        <th>Type</th>
+                        <th>Occurred</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                No camera events found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            var isClosed = item.ClosedBy.HasValue && item.ClosedBy.Value > 0;
+
+                            var priorityClass = item.EventPriority switch
+                            {
+                                1 => "bg-danger",
+                                2 => "bg-warning text-dark",
+                                3 => "bg-secondary",
+                                _ => "bg-secondary"
+                            };
+
+                            var priorityText = item.EventPriority switch
+                            {
+                                1 => "High",
+                                2 => "Medium",
+                                3 => "Low",
+                                _ => "Unknown"
+                            };
+
+                            var eventTypeText = item.EventType switch
+                            {
+                                0 => "Entry",
+                                1 => "Exit",
+                                2 => "People exceed limit",
+                                3 => "Person stays too long",
+                                4 => "Presence during restricted hours",
+                                _ => "Event " + item.EventType
+                            };
+
+                            var imageUrl = string.IsNullOrWhiteSpace(item.ImageURL) ? ""
+                                : ViewBag.CameraApiBaseUrl + "/" + item.ImageURL.TrimStart('/');
+
+                            <tr>
+
+                                <!-- CAMERA -->
+                                <td>
+                                    <div class="fw-semibold">
+                                        @(item.CameraName ?? "Unknown Camera")
+                                    </div>
+                                </td>
+
+                                <!-- EVENT TYPE -->
+                                <td>
+                                    <span>
+                                        @eventTypeText
+                                    </span>
+                                    
+                                </td>
+
+                                <!-- OCCURRED -->
+                                <td>
+                                    @(item.CreatedOn?.ToString("dd MMM yyyy, hh:mm:ss tt") ?? "—")
+                                </td>
+
+                                <!-- PRIORITY -->
+                                <td>
+                                    <span>
+                                        @priorityText
+                                    </span>
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+                                    @if (isClosed)
+                                    {
+                                        <span>
+                                            Closed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- SNAPSHOT -->
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(imageUrl))
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#eventDetailsModal"
+                                                data-event-id="@item.CameraEventID"
+                                                data-camera="@item.CameraName"
+                                                data-camera-id="@item.CameraID"
+                                                data-type="@item.EventType"
+                                                data-priority="@priorityText"
+                                                data-created="@(item.CreatedOn?.ToLocalTime().ToString("dd MMM yyyy, hh:mm:ss tt"))"
+                                                data-status="@(isClosed ? "Closed" : "Pending")"
+                                                data-image="@imageUrl"
+                                                data-closed-by="@item.ClosedBy"
+                                                data-closed-on="@(item.ClosedOn?.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt"))"
+                                                data-remark="@item.ClosedRemark">
+
+                                            <i class="bi bi-image"></i> View
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- EVENT DETAILS / ACKNOWLEDGEMENT MODAL -->
+<!-- ================================================= -->
+
+<div class="modal fade"
+     id="eventDetailsModal"
+     tabindex="-1"
+     aria-labelledby="eventDetailsModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content" style="height: 90vh;" >
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventDetailsModalLabel">
+                    <i class="bi bi-camera-video me-2"></i>
+                    Event Details
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <form asp-action="AlertClose" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="cameraEventID"
+                           id="modalEventID" />
+
+                    <div class="row g-3">
+
+                        <!-- LEFT SIDE: IMAGE (10 COLUMNS) -->
+                        <div class="col-md-9 pb-2">
+
+                            <label class="form-label fw-semibold">
+                                Event Snapshot
+                            </label>
+
+                            <div>
+
+                                <img id="modalEventImage"
+                                     src=""
+                                     alt="Event Snapshot"
+                                     style="
+                                         display:none;
+                                         width:95%;
+                                         object-fit:contain;
+                                     " />
+
+                               
+                                <img id="noEventImage"
+                                     src=""
+                                     alt="Event Snapshot"
+                                     style="
+                                display:none;
+                                width:95%;
+                                object-fit:contain;
+                                " />
+                            </div>
+
+                        </div>
+
+                        <!-- RIGHT SIDE: REMARK + BUTTON (2 COLUMNS) -->
+                        <div class="col-md-3">
+
+                            <label for="modalRemark"
+                                   class="form-label fw-semibold">
+                                   Remark
+                            </label>
+
+                            <textarea class="form-control"
+                                      id="modalRemark"
+                                      name="remark"
+                                      rows="6"
+                                      maxlength="1000"
+                                      placeholder="Enter remark..."></textarea>
+
+                            <button type="submit"
+                                    id="acknowledgeButton"
+                                    class="btn btn-primary w-100 mt-3">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Save
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================================= -->
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const modal = document.getElementById("eventDetailsModal");
+
+            modal.addEventListener("show.bs.modal", function (event) {
+
+                const button = event.relatedTarget;
+                if (!button) return;
+
+                const data = button.dataset;
+
+                // SNAPSHOT
+                const image = document.getElementById("modalEventImage");
+                const noImage = document.getElementById("noEventImage");
+
+                image.style.display = "none";
+                image.removeAttribute("src");
+
+                noImage.style.display = "block";
+
+                if (data.image) {
+
+                    image.onload = function () {
+                        image.style.display = "block";
+                        noImage.style.display = "none";
+                    };
+
+                    image.onerror = function () {
+                        image.style.display = "none";
+                        noImage.style.display = "block";
+                    };
+
+                    image.src = data.image;
+
+                } else {
+                    image.style.display = "none";
+                    noImage.style.display = "block";
+                }
+
+                // EVENT STATUS
+                const isClosed = data.status === "Closed";
+
+                // EVENT ID
+                document.getElementById("modalEventID").value =
+                    data.eventId || "";
+
+                // REMARK
+                const remark = document.getElementById("modalRemark");
+
+                remark.value = data.remark || "";
+                remark.disabled = isClosed;
+
+                // SAVE BUTTON
+                const acknowledgeButton =
+                    document.getElementById("acknowledgeButton");
+
+                acknowledgeButton.style.display =
+                    isClosed ? "none" : "inline-block";
+
+            });
+
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const selectedEventID = '@ViewBag.SelectedEventID';
+
+            if (!selectedEventID) return;
+
+            const eventButton = document.querySelector(
+                `[data-event-id="${selectedEventID}"]`
+            );
+
+            if (!eventButton) return;
+
+            eventButton.click();
+
+        });
+    </script>
+
+}

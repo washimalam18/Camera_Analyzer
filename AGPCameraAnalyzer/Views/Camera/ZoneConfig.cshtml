@@ -1,0 +1,34 @@
+@model AGPCameraAnalyzer.Models.CameraZoneAlert
+@{
+    ViewData["Title"] = "Zone Alert Rules";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3>Camera - @Model.CameraName Zone Alert Rules</h3>
+        </div>
+    </div>
+
+    <form asp-action="ZoneConfig" method="post" id="zoneAlertsForm">
+        <input type="hidden" asp-for="CameraID" />
+        <input type="hidden" asp-for="CameraName" />
+        <input type="hidden" asp-for="RestrictedZoneConfig" id="RestrictedZoneConfig" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div id="zonesContainer"></div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a asp-action="ManageConfig" asp-route-cameraID="@Model.CameraID" class="btn btn-outline-secondary">Back</a>
+            <button class="btn btn-primary" type="submit">Save alert rules</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    window.zoneAlertPage = {
+        config: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RestrictedZoneConfig ?? "")),
+        zoneID: @Html.Raw(System.Text.Json.JsonSerializer.Serialize((string)ViewBag.ZoneID))
+    };
+</script>
+    <script src="~/js/ZoneConfig.js" asp-append-version="true"></script>
+}

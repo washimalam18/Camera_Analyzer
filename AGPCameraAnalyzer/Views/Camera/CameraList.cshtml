@@ -1,0 +1,98 @@
+﻿@model AGPCameraAnalyzer.Models.CameraList
+
+@{
+    ViewData["Title"] = "Camera Master";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Camera Master</h3>
+
+        <a asp-controller="Camera" asp-action="Manage"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Camera
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <strong>Camera Details</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Camera Name</th>
+                           
+                            <th>Status</th>
+                            <th style="width:160px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model?.Cameras != null && Model.Cameras.Any())
+                        {
+                            var count = 1;
+
+                            foreach (var item in Model.Cameras)
+                            {
+                                <tr>
+                                    <td>@count</td>
+                                    <td>@item.CameraName</td>
+                                    
+                                    <td>
+                                        @if (item.IsEnabled)
+                                        {
+                                            <span class="badge bg-success">Enabled</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Disabled</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Manage"
+                                           asp-route-id="@item.CameraID"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        <!-- Camera Configuration -->
+                                        <a asp-action="ManageConfig"
+                                           asp-route-cameraID="@item.CameraID"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Config
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center">
+                                    No camera records found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+2026-12-02 16:53:25,756 | INFO | Starting AGP Camera Analyzer API
+2026-12-02 16:53:25,757 | INFO | Configured PyTorch: 3
+2026-12-02 16:53:25,757 | INFO | Ultralytics NUM_THREADS: 3
+2026-12-02 16:53:25,757 | INFO | CameraManager initialized
+2026-12-02 16:53:25,774 | INFO | Event database worker started
+2026-12-02 16:53:25,775 | INFO | Starting CameraManager
+2026-12-02 16:53:25,936 | INFO | New camera detected: CameraID=1
+2026-12-02 16:53:25,937 | INFO | Analytics engine initialized for CameraID=1
+2026-12-02 16:53:25,937 | INFO | Camera worker initialized | CameraID=1
+2026-12-02 16:53:25,937 | INFO | Capture thread started | CameraID=1
+2026-12-02 16:53:25,938 | INFO | Connecting camera | CameraID=1
+2026-12-02 16:53:25,940 | INFO | Analytics thread started | CameraID=1
+2026-12-02 16:53:25,940 | INFO | Camera started | CameraID=1
+2026-12-02 16:53:25,940 | INFO | Camera worker created: CameraID=1
+2026-12-02 16:53:25,941 | INFO | CameraManager started. Sync interval=60 seconds
+2026-12-02 16:53:25,941 | INFO | Application startup completed
+2026-12-02 16:53:27,245 | INFO | Camera connected | CameraID=1
+2026-12-02 16:53:27,382 | INFO | Loading shared YOLO model from D:\PROJECT\AGPCameraAnalyzer\AGPCameraAnalyzer_Python\models\yolo11s.pt
