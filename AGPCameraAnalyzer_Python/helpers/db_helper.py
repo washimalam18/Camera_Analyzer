@@ -79,8 +79,8 @@ def get_db_connection():
         if not DB_ENCRYPTED_CONNECTION_STRING:
             raise ValueError("Encrypted database connection string is missing" )
 
-        # decrypted_conn = decrypt_password(DB_ENCRYPTED_CONNECTION_STRING)
-        decrypted_conn = "Server=192.168.0.200\\sqlexpress22,54274; Database=AxisGatepassWebDev; User=sa; pwd=2026@AISmiles; Connection Timeout=0;TrustServerCertificate=True;"
+        decrypted_conn = decrypt_password(DB_ENCRYPTED_CONNECTION_STRING)
+        # decrypted_conn = "Server=192.168.0.200\\sqlexpress22,54274; Database=AxisGatepassWebDev; User=sa; pwd=2026@AISmiles; Connection Timeout=0;TrustServerCertificate=True;"
 
         # Build ODBC connection string
         odbc_conn = build_odbc_connection_string(decrypted_conn)

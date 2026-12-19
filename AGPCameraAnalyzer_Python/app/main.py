@@ -3,7 +3,7 @@ import asyncio
 import cv2
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.encoders import jsonable_encoder
@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.camera_manager import CameraManager
 from app.event_store import EventStore
 from config.config import (SNAPSHOT_DIR,LOG_DIR,)
-
+from app.face import compare_face,face_embedding
 
 import torch
 import cv2
@@ -31,9 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 
-# Use a small number of CPU threads for inference instead of forcing a single
-# thread, which can leave multicore CPUs underused. Cap the setting to keep
-# room for camera capture and API work.
+
 TORCH_CPU_THREADS = max(1, min(4, (os.cpu_count() or 2) // 2))
 torch_utils.NUM_THREADS = TORCH_CPU_THREADS
 
@@ -105,6 +103,17 @@ def asyncio_exception_handler(loop, context):
     loop.default_exception_handler(context)
 
 
+
+
+
+
+
+
+
+
+
+
+
 # ENDPOINTS
 
 # ROOT
@@ -117,18 +126,6 @@ def root():
     }
 
 
-# HEALTH CHECK
-@app.get("/health")
-def health():
-    return {
-        "Status": "OK",
-        "Application": APP_NAME,
-        "CameraManagerRunning": camera_manager.is_running,
-        "RunningCameraCount": camera_manager.get_running_camera_count()
-    }
-
-
-
 
 # INDIVIDUAL CAMERA STATUS
 @app.get("/cameras/{camera_id}/status")
@@ -137,35 +134,8 @@ def get_camera_status(camera_id: int):
     return status
 
 
-# START A CONFIGURED CAMERA AND RETURN ITS NEXT PROCESSED FRAME
-@app.get("/cameras/{camera_id}/frame")
-async def start_camera_and_get_frame(camera_id: int):
-    camera_manager.refresh()
-    worker = camera_manager.get_camera(camera_id)
-    if worker is None:
-        raise HTTPException(status_code=404, detail="Camera not found or disabled")
 
-    deadline = asyncio.get_running_loop().time() + 10
-    frame = worker.get_latest_raw_frame()
-    while frame is None and asyncio.get_running_loop().time() < deadline:
-        await asyncio.sleep(0.05)
-        frame = worker.get_latest_raw_frame()
-
-    if frame is None:
-        raise HTTPException(status_code=504, detail="Timed out waiting for a camera frame")
-
-    success, buffer = cv2.imencode(".jpg", frame)
-    if not success:
-        raise HTTPException(status_code=500, detail="Could not encode camera frame")
-
-    return Response(content=buffer.tobytes(), media_type="image/jpeg")
-
-
-
-
-
-
-# LIVE MJPEG STREAM
+# INDIVIDUAL CAMERA LIVE MJPEG STREAM
 @app.get("/cameras/{camera_id}/stream")
 async def stream_camera(camera_id: int, request: Request):
 
@@ -229,7 +199,7 @@ async def stream_camera(camera_id: int, request: Request):
 
 
 
-# LATEST ANALYTICS FOR ONE CAMERA
+# INDIVIDUAL CAMERA LATEST ANALYTICS 
 @app.get("/cameras/{camera_id}/analytics")
 def get_camera_analytics(camera_id: int):
     result = camera_manager.get_latest_result(camera_id)
@@ -245,7 +215,28 @@ def get_camera_analytics(camera_id: int):
     }
     
 
+# INDIVIDUAL CAMERA PROCESSED FRAME
+@app.get("/cameras/{camera_id}/frame")
+async def start_camera_and_get_frame(camera_id: int):
+    camera_manager.refresh()
+    worker = camera_manager.get_camera(camera_id)
+    if worker is None:
+        raise HTTPException(status_code=404, detail="Camera not found or disabled")
 
+    deadline = asyncio.get_running_loop().time() + 10
+    frame = worker.get_latest_raw_frame()
+    while frame is None and asyncio.get_running_loop().time() < deadline:
+        await asyncio.sleep(0.05)
+        frame = worker.get_latest_raw_frame()
+
+    if frame is None:
+        raise HTTPException(status_code=504, detail="Timed out waiting for a camera frame")
+
+    success, buffer = cv2.imencode(".jpg", frame)
+    if not success:
+        raise HTTPException(status_code=500, detail="Could not encode camera frame")
+
+    return Response(content=buffer.tobytes(), media_type="image/jpeg")
 
 
 
@@ -258,4 +249,55 @@ def refresh_cameras():
         "Status": "Refresh requested"
     }
 
+
+
+
+
+# FACE MATCH IN VISITOR
+@app.post("/match")
+async def matchvisitor(file: UploadFile, FRImagePath: str = Form(...), DBConnectionStr: str = Form(...), CompanyID: int = Form(...), SiteID: int = Form(...), Liveness: bool = Form(False), Threshold: float = Form(0.5)):
+    try:
+        img_bytes = await file.read()
+
+        return compare_face(img_bytes, FRImagePath, DBConnectionStr, CompanyID, SiteID, "visitorId", 0, 0, Liveness, Threshold)
+    except Exception:
+                logger.exception("Error in /match")
+                return {
+                            "match": False,
+                            "message": "Face matching failed"
+                       }
+
+
+
+# FACE MATCH DYNAMICALLY  
+@app.post("/matchface")
+async def matchhost(file: UploadFile, FRImagePath: str = Form(...), DBConnectionStr: str = Form(...), CompanyID: int = Form(...), SiteID: int = Form(...), FaceTypeID: int = Form(...), MatchFaceID: int = Form(...), Liveness: bool = Form(False), Threshold: float = Form(0.5)):
+    try:
+        img_bytes = await file.read()
+
+        return compare_face(img_bytes, FRImagePath, DBConnectionStr, CompanyID, SiteID, "faceid", FaceTypeID, MatchFaceID, Liveness, Threshold)
+
+    except Exception:
+            logger.exception("Error in /matchface")
+            return {
+                        "match": False,
+                        "message": "Face matching failed"
+                }
+
+
+
+# FACE EMBEDDING
+@app.post("/embedding")
+async def embedding(file: UploadFile,  threshold: float = Form(0.5)):
+    try:
+        img_bytes = await file.read()
+        return face_embedding(img_bytes, threshold)
+
+    except Exception:
+        logger.exception("Error in /embedding")
+
+        return {
+                   "success": False,
+                   "message": "Face embedding failed"
+               }
 

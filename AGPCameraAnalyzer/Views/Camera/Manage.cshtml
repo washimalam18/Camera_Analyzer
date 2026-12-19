@@ -4,15 +4,10 @@
     ViewData["Title"] = Model.CameraID == 0 ? "Add Camera" : "Edit Camera";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>@ViewData["Title"]</h3>
-        
-    </div>
-
+<div class="">
     <div class="card shadow-sm">
         <div class="card-header">
-            <strong>Camera Details</strong>
+            <strong>@ViewData["Title"] Camera Details </strong>
         </div>
 
         <div class="card-body">
@@ -27,7 +22,7 @@
                 <div class="row">
 
                     <div class="col-md-6 mb-3">
-                        <label asp-for="CameraName" class="form-label">
+                        <label asp-for="CameraName" class="fw-semibold">
                             Camera Name
                         </label>
                         <input asp-for="CameraName" class="form-control"
@@ -38,7 +33,7 @@
 
 
                     <div class="col-md-12 mb-3">
-                        <label asp-for="CameraURL" class="form-label">
+                        <label asp-for="CameraURL" class="fw-semibold">
                             Camera URL
                         </label>
                         <textarea asp-for="CameraURL"
@@ -54,7 +49,7 @@
                             <input asp-for="IsEnabled"
                                    class="form-check-input" />
                             <label asp-for="IsEnabled"
-                                   class="form-check-label">
+                                   class="fw-semibold">
                                 Enable Camera
                             </label>
                         </div>

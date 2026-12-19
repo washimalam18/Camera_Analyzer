@@ -167,8 +167,8 @@ namespace AGPCameraAnalyzer.Data
             dp.Add("@EventType", filters.EventTypeFilter);
 
             // NULL dates will default to today in SQL procedure
-            dp.Add("@FromDate", filters.FromDate?.Date);
-            dp.Add("@ToDate", filters.ToDate?.Date);
+            dp.Add("@FromDate", filters.FromDate);
+            dp.Add("@ToDate", filters.ToDate);
 
             var result = await conn.QueryAsync<CameraEvent>(
                 "dbo.Camera_GetEvents",
@@ -177,6 +177,26 @@ namespace AGPCameraAnalyzer.Data
             );
 
             return result.ToList();
+        }
+
+        public async Task<List<Person>> GetEventPersonsAsync(int EventID)
+        {
+            using var conn = _factory.CreateConnection();
+
+            var dp = new DynamicParameters();
+            dp.Add("@CameraEventID", EventID);
+
+            var result = await conn.QueryAsync<Person>(
+                "Camera_GetEventPersons",
+                dp,
+                commandType: CommandType.StoredProcedure
+            );
+
+
+            
+
+            return result.ToList();
+
         }
 
         public async Task<bool> CloseCameraEvents(CameraEvent model)

@@ -29,7 +29,6 @@ def track_frame(camera_id: int, frame: np.ndarray):
     with _INFERENCE_LOCK:
         acquired_at = time.perf_counter()
         if _MODEL is None:
-            logger.info("Loading shared YOLO model from %s", YOLO_MODEL_PATH)
             _MODEL = YOLO(YOLO_MODEL_PATH)
 
         inference_started = time.perf_counter()
@@ -50,8 +49,7 @@ def track_frame(camera_id: int, frame: np.ndarray):
         # print(
         #     f"Camera={camera_id} | "
         #     f"YOLO wait={wait_ms:.2f} ms | "
-        #     f"inference={inference_ms:.2f} ms | "
-        #     f"CPU={psutil.cpu_percent(interval=None):.1f}%"
+        #     f"inference={inference_ms:.2f} ms "
         # )
 
         tracker = _CAMERA_TRACKERS.get(camera_id)

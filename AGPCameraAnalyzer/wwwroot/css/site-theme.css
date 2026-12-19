@@ -1,0 +1,418 @@
+/* ==========================================================================
+   AGP Camera Analyzer – shared theme
+   Load once in _Layout.cshtml. Every page uses these classes/variables.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+    --agp-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --agp-bg: #f3f5fb;
+    --agp-surface: #ffffff;
+    --agp-ink: #0f172a;
+    --agp-muted: #64748b;
+    --agp-line: #e2e8f0;
+
+    --agp-primary: #2f5de8;
+    --agp-primary-dark: #2748c4;
+    --agp-primary-soft: #e6ecfd;
+
+    --agp-success: #16a34a;
+    --agp-success-soft: #e4f5ea;
+    --agp-danger: #e11d48;
+    --agp-danger-soft: #fde7ec;
+    --agp-warning: #d97706;
+    --agp-warning-soft: #fef3c7;
+
+    --agp-hero-from: #2a3fb8;
+    --agp-hero-to: #5f8cf7;
+
+    --agp-radius-lg: 16px;
+    --agp-radius-md: 12px;
+    --agp-radius-sm: 10px;
+    --agp-shadow: 0 6px 20px rgba(30, 50, 120, .08);
+}
+
+/* ---------- Base ---------- */
+body {
+    font-family: var(--agp-font);
+/*    background: linear-gradient(180deg, #eef3ff, #e4ecff);*/
+    color: var(--agp-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -.02em;
+    font-weight: 700;
+}
+
+.text-muted { color: var(--agp-muted) !important; }
+
+:focus-visible {
+    outline: 2px solid var(--agp-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Top navigation ---------- */
+.agp-navbar {
+    /*    background: var(--agp-surface);*/
+    background: linear-gradient(100deg, var(--agp-hero-from) 0%, var(--agp-hero-to) 100%);
+    border-bottom: 1px solid var(--agp-line);
+    padding: .5rem 0;
+}
+
+.agp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--agp-ink);
+    text-decoration: none;
+    color: #fff;
+}
+
+.agp-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1.15rem;
+    background: linear-gradient(135deg, #3b82f6, #2f5de8);
+}
+
+.agp-nav {
+    display: inline-flex;
+    gap: .25rem;
+    padding: .3rem;
+    border-radius: var(--agp-radius-md);
+    background: var(--agp-bg);
+}
+
+.agp-nav .nav-link {
+    padding: .5rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--agp-muted);
+}
+
+.agp-nav .nav-link:hover { color: var(--agp-ink); }
+
+.agp-nav .nav-link.active {
+    background: var(--agp-surface);
+    color: var(--agp-ink);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .1);
+}
+
+/* ---------- Status pills (navbar + camera cards) ---------- */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .22rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--agp-muted);
+    background: var(--agp-bg);
+}
+
+.status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pill.is-online  { color: var(--agp-success); background: var(--agp-success-soft); }
+.status-pill.is-offline { color: var(--agp-danger);  background: var(--agp-danger-soft); }
+.status-pill.is-checking { color: var(--agp-muted);  background: var(--agp-bg); }
+
+/* ---------- Page hero (blue banner) ---------- */
+.page-hero {
+    color: #fff;
+    padding: 0.25rem;           /* extra bottom space = overlap room for cards */
+/*    background: linear-gradient(100deg, var(--agp-hero-from) 0%, var(--agp-hero-to) 100%);*/
+}
+
+.page-hero h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+
+.page-hero .hero-sub {
+    margin: .15rem 0 0;
+    font-size: .9rem;
+    opacity: .85;
+}
+
+.hero-overlap { margin-top: -3.3rem; }   /* pulls content up over the banner */
+
+/* Glass toolbar inside the hero (date range / actions) */
+.hero-toolbar {
+    display: inline-flex; 
+    align-items: center;
+    gap: .35rem;
+    padding: .4rem;
+    border-radius: var(--agp-radius-md);
+    background: rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, .3);
+    backdrop-filter: blur(6px);
+}
+
+.hero-toolbar .form-control {
+    width: 190px;
+    border: 0;
+    border-radius: 10px;
+    font-size: .88rem;
+}
+
+.hero-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: .5rem;
+    font-size: .88rem;
+    font-weight: 700;
+    color: #fff;
+    background: transparent;
+}
+
+.hero-btn:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+
+.hero-btn.hero-btn-solid {
+    background: #fff;
+    color: var(--agp-primary);
+    border: 1px solid var(--agp-primary);
+}
+
+.hero-btn.hero-btn-solid:hover { background: #f1f5ff; color: var(--agp-primary-dark); }
+
+/* ---------- Cards ---------- */
+.agp-card {
+    background: var(--agp-surface);
+    border: 0;
+    border-radius: var(--agp-radius-lg);
+    box-shadow: 0 3px 12px rgba(30, 50, 120, .06);
+}
+
+/* Stat card */
+.stat-card { padding: 0.50rem 1.40rem; height: 100%; }
+
+.stat-label { margin: 0; font-size: .9rem; color: var(--agp-muted); font-weight: 500; }
+
+.stat-value {
+    margin: 0;
+/*    font-size: 3rem;*/
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.stat-note { font-size: .82rem; font-weight: 700; }
+
+.stat-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: var(--agp-radius-md);
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.tone-success { color: var(--agp-success); }
+.tone-primary { color: var(--agp-primary); }
+.tone-danger  { color: var(--agp-danger); }
+
+.stat-icon.tone-success { background: var(--agp-success-soft); }
+.stat-icon.tone-primary { background: var(--agp-primary-soft); }
+.stat-icon.tone-danger  { background: var(--agp-danger-soft); }
+
+/* ---------- Section headings ---------- */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.count-badge {
+    display: inline-block;
+    min-width: 26px;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    text-align: center;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--agp-primary);
+    background: var(--agp-primary-soft);
+}
+
+/* ---------- Buttons ---------- */
+.btn-agp {
+    border: 0;
+    border-radius: 10px;
+    padding: .4rem .8rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--agp-primary);
+}
+
+.btn-agp:hover { background: var(--agp-primary-dark); color: #fff; }
+
+.btn-agp-dark { background: var(--agp-ink); }
+.btn-agp-dark:hover { background: #1e293b; }
+
+/* Filter chips (All / Low / Mid / High) */
+.filter-chip {
+    flex: 1;
+    padding: .4rem .5rem;
+    border: 1px solid var(--agp-line);
+    border-radius: 10px;
+    background: var(--agp-surface);
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--agp-muted);
+}
+
+.filter-chip:hover { border-color: var(--agp-primary); color: var(--agp-primary); }
+
+.filter-chip.active,
+.filter-chip.btn-primary {
+    background: var(--agp-primary);
+    border-color: var(--agp-primary);
+    color: #fff;
+}
+
+/* ---------- Empty / offline states ---------- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.empty-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: .9rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+}
+
+.empty-icon.tone-success { background: var(--agp-success-soft); }
+.empty-icon.is-neutral   { background: #fff; color: var(--agp-muted); box-shadow: var(--agp-shadow); }
+
+.empty-title { margin: 0; font-size: .95rem; font-weight: 700; }
+.empty-text  { margin: .15rem 0 0; font-size: .85rem; color: var(--agp-muted); }
+
+/* ---------- Alert list rows (render these from Dashboard.js) ---------- */
+.alert-item {
+    display: flex;
+    gap: .75rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid var(--agp-line);
+}
+
+.alert-item:last-child { border-bottom: 0; }
+
+.severity-dot { width: 10px; height: 10px; margin-top: .4rem; border-radius: 50%; flex-shrink: 0; }
+.severity-dot.sev-1 { background: var(--agp-danger); }
+.severity-dot.sev-2 { background: var(--agp-warning); }
+.severity-dot.sev-3 { background: var(--agp-muted); }
+
+/* ---------- Tables / forms on other pages ---------- */
+.table {
+    --bs-table-bg: var(--agp-bg);
+    --bs-table-striped-bg: #edf1fa;
+    --bs-table-hover-bg: #e9eef9;
+    margin-bottom: .25rem;
+}
+
+.table > :not(caption) > * > * {
+    padding: .35rem .5rem;
+    background-color: var(--bs-table-bg);
+}
+
+.agp-card .table { margin-bottom: 0; }
+.agp-card .table thead th {
+    padding-top: .25rem;
+    padding-bottom: .25rem;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--agp-muted);
+    background-color: #e9eef9;
+    border-bottom-color: var(--agp-line);
+}
+
+.form-control, .form-select { border-radius: 10px; border-color: var(--agp-line); }
+.form-control:focus, .form-select:focus {
+    border-color: var(--agp-primary);
+    box-shadow: 0 0 0 3px var(--agp-primary-soft);
+}
+
+
+.card {
+    border: 0;
+    border-radius: var(--agp-radius-lg);
+    background: var(--agp-bg);
+    box-shadow: 0 3px 12px rgba(30, 50, 120, .06);
+}
+
+.card-body {
+    /*    padding: .6rem;*/
+    background: #e9eef9;
+}
+
+/* Compact camera list card and align its header with the shared theme. */
+.camera-list-card .card-header {
+    padding: .15rem .45rem;
+    background: #e9eef9;
+    border-bottom: 1px solid var(--agp-line);
+}
+
+.card-header {
+    background: #e9eef9;
+}
+
+
+.camera-list-card .card-body {
+    padding: .25rem;
+}
+
+.camera-list-table {
+    margin: 0;
+}
+
+.camera-list-table thead th {
+    color: var(--agp-ink);
+    background-color: #e9eef9;
+    border-bottom-color: var(--agp-line);
+}
+
+table,
+.table thead,
+.table tbody,
+.table tfoot {
+    background-color: #e9eef9 !important;
+}
+
+
+
+/* ---------- Motion preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

@@ -11,6 +11,10 @@ import numpy as np
 
 from app.yolo_inference import release_camera_tracker, track_frame
 
+
+
+
+# from app.face import update_best_person, extract_person_crop
 logger = logging.getLogger(__name__)
 
 
@@ -201,8 +205,6 @@ class AnalyticsEngine:
 
 
                 self._draw_person_movement(analytics_persons, line_zone_frame, update_position=True)
- 
-               
                 
                 # Cleanup expired track state.
                 self._cleanup_tracking_state(active_track_ids)
@@ -1153,7 +1155,7 @@ class AnalyticsEngine:
             update_position: bool = True
         ):
 
-        for person in persons:
+        for index, person in enumerate(persons, start=1):
 
             track_id = person.get("TrackID")
 
@@ -1169,16 +1171,17 @@ class AnalyticsEngine:
             center_y = int(person["CenterY"])
 
             # Draw person bounding box.
-            box_width = x2 - x1
-            box_height = y2 - y1
+            # Face center (estimated from person bounding box)
+            face_center_x = int((x1 + x2) / 2)
+            face_center_y = int(y1 + (y2 - y1) * 0.15)
 
-            new_width = int(box_width * 0.30)
-            new_height = int(box_height * 0.30)
+            # Fixed face square
+            box_size = 80
 
-            draw_x1 = center_x - (new_width // 2)
-            draw_x2 = center_x + (new_width // 2)
-            draw_y1 = y1
-            draw_y2 = y1 + new_height
+            draw_x1 = face_center_x - box_size // 2
+            draw_x2 = face_center_x + box_size // 2
+            draw_y1 = face_center_y - box_size // 2
+            draw_y2 = face_center_y + box_size // 2
 
             cv2.rectangle(
                 frame,
@@ -1186,6 +1189,63 @@ class AnalyticsEngine:
                 (draw_x2, draw_y2),
                 (0, 255, 0),
                 2
+            )
+  
+            
+
+
+            # box_width = x2 - x1
+            # box_height = y2 - y1
+
+            # new_width = int(box_width * 0.30)
+            # new_height = int(box_height * 0.30)
+
+            # draw_x1 = center_x - (new_width // 2)
+            # draw_x2 = center_x + (new_width // 2)
+            # draw_y1 = y1
+            # draw_y2 = y1 + new_height
+
+            # cv2.rectangle(
+            #     frame,
+            #     (draw_x1, draw_y1),
+            #     (draw_x2, draw_y2),
+            #     (0, 255, 0),
+            #     2
+            # )
+
+
+           
+            # Person sequence label.
+            label = str(index)
+            label_x = draw_x1 - 25
+            label_y = draw_y2 + 15
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            font_scale = 0.6
+            thickness = 2
+
+            (text_width, text_height), baseline = cv2.getTextSize(
+                label, font, font_scale, thickness
+            )
+
+
+            cv2.rectangle(
+                frame,
+                (label_x, label_y - text_height - 5),
+                (label_x + text_width + 10, label_y + baseline),
+                (0, 0, 0),
+                -1
+            )
+
+
+            cv2.putText(
+                frame,
+                label,
+                (label_x + 5, label_y),
+                font,
+                font_scale,
+                (255, 255, 255),
+                thickness,
+                cv2.LINE_AA
             )
 
             # Draw movement trail.

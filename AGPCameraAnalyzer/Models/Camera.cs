@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+
 namespace AGPCameraAnalyzer.Models
 {
     public class Dashboard
@@ -66,7 +68,7 @@ namespace AGPCameraAnalyzer.Models
         public int? ClosedBy { get; set; }
         public string? ClosedRemark { get; set; }
 
-
+   
 
         // Search filters
         public DateTime? FromDate { get; set; }
@@ -75,5 +77,13 @@ namespace AGPCameraAnalyzer.Models
         public int EventTypeFilter { get; set; } = -1;
         public int EventPriorityFilter { get; set; } = 0;
 
+    }
+
+    public class Person
+    {
+        public int FaceID { get; set; }
+        public int FaceType { get; set; }
+        public string? Name { get; set; }
+        public string? Type { get; set; }
     }
 }

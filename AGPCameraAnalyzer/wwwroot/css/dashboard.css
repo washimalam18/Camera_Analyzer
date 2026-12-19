@@ -1,0 +1,87 @@
+/* Dashboard-only styles. Shared look & feel lives in site-theme.css */
+
+/* Camera grid */
+.camera-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+}
+
+.feed-card { overflow: hidden; }
+
+.feed-card .feed-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .9rem 1.1rem .5rem;
+}
+
+.feed-card .feed-name { margin: 0; font-size: .95rem; font-weight: 700; }
+
+.camera-feed {
+    margin: 0 .85rem;
+    border-radius: var(--agp-radius-md);
+    overflow: hidden;
+    background: #171717;
+}
+
+.camera-stream {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+}
+
+/* Offline panel */
+.camera-offline {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    background: linear-gradient(180deg, #eef3ff, #e4ecff);
+    border: 1px solid #d3def9;
+    border-radius: var(--agp-radius-md);
+}
+
+.camera-offline .empty-title { font-size: 1rem; }
+
+.feed-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .85rem 1.1rem;
+    font-size: .88rem;
+    color: var(--agp-muted);
+}
+
+/* Pending alerts side panel */
+.alerts-panel { padding: 1.25rem; }
+
+.alerts-panel .panel-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .9rem;
+}
+
+.alert-filters { display: flex; gap: .4rem; margin-bottom: .75rem; }
+
+.resize {
+    resize: horizontal;
+    min-width: 49.5%;
+    width: 49.5%;
+    max-width: 100%;
+}
+
+#recentAlertsList {
+    min-height: 200px;
+    height: calc(100vh - 280px);
+    overflow-y: auto;
+}
+
+@media (max-width: 991.98px) {
+    #recentAlertsList { max-height: 400px; }
+}

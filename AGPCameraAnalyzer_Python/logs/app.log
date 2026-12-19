@@ -1,18 +1,54 @@
-2026-12-02 16:53:25,756 | INFO | Starting AGP Camera Analyzer API
-2026-12-02 16:53:25,757 | INFO | Configured PyTorch: 3
-2026-12-02 16:53:25,757 | INFO | Ultralytics NUM_THREADS: 3
-2026-12-02 16:53:25,757 | INFO | CameraManager initialized
-2026-12-02 16:53:25,774 | INFO | Event database worker started
-2026-12-02 16:53:25,775 | INFO | Starting CameraManager
-2026-12-02 16:53:25,936 | INFO | New camera detected: CameraID=1
-2026-12-02 16:53:25,937 | INFO | Analytics engine initialized for CameraID=1
-2026-12-02 16:53:25,937 | INFO | Camera worker initialized | CameraID=1
-2026-12-02 16:53:25,937 | INFO | Capture thread started | CameraID=1
-2026-12-02 16:53:25,938 | INFO | Connecting camera | CameraID=1
-2026-12-02 16:53:25,940 | INFO | Analytics thread started | CameraID=1
-2026-12-02 16:53:25,940 | INFO | Camera started | CameraID=1
-2026-12-02 16:53:25,940 | INFO | Camera worker created: CameraID=1
-2026-12-02 16:53:25,941 | INFO | CameraManager started. Sync interval=60 seconds
-2026-12-02 16:53:25,941 | INFO | Application startup completed
-2026-12-02 16:53:27,245 | INFO | Camera connected | CameraID=1
-2026-12-02 16:53:27,382 | INFO | Loading shared YOLO model from D:\PROJECT\AGPCameraAnalyzer\AGPCameraAnalyzer_Python\models\yolo11s.pt
+2026-12-17 15:18:15,173 | INFO | Starting AGP Camera Analyzer API
+2026-12-17 15:18:15,174 | INFO | Configured PyTorch: 3
+2026-12-17 15:18:15,175 | INFO | Ultralytics NUM_THREADS: 3
+2026-12-17 15:18:15,175 | INFO | CameraManager initialized
+2026-12-17 15:18:15,261 | INFO | Event database worker started
+2026-12-17 15:18:15,262 | INFO | Starting CameraManager
+2026-12-17 15:18:15,349 | INFO | New camera detected: CameraID=4
+2026-12-17 15:18:15,349 | INFO | Analytics engine initialized for CameraID=4
+2026-12-17 15:18:15,349 | INFO | Camera worker initialized | CameraID=4
+2026-12-17 15:18:15,351 | INFO | Capture thread started | CameraID=4
+2026-12-17 15:18:15,352 | INFO | Connecting camera | CameraID=4
+2026-12-17 15:18:15,352 | INFO | Analytics thread started | CameraID=4
+2026-12-17 15:18:15,352 | INFO | Camera started | CameraID=4
+2026-12-17 15:18:15,353 | INFO | Camera worker created: CameraID=4
+2026-12-17 15:18:15,356 | INFO | CameraManager started. Sync interval=60 seconds
+2026-12-17 15:18:15,357 | INFO | Application startup completed
+2026-12-17 15:18:16,848 | INFO | Camera connected | CameraID=4
+2026-12-17 15:19:22,368 | INFO | Manual camera configuration refresh requested
+2026-12-17 15:19:22,419 | INFO | Camera enabled: CameraID=1
+2026-12-17 15:19:22,419 | INFO | Analytics engine initialized for CameraID=1
+2026-12-17 15:19:22,419 | INFO | Camera worker initialized | CameraID=1
+2026-12-17 15:19:22,420 | INFO | Capture thread started | CameraID=1
+2026-12-17 15:19:22,420 | INFO | Connecting camera | CameraID=1
+2026-12-17 15:19:22,421 | INFO | Analytics thread started | CameraID=1
+2026-12-17 15:19:22,421 | INFO | Camera started | CameraID=1
+2026-12-17 15:19:22,422 | INFO | Camera worker created: CameraID=1
+2026-12-17 15:19:23,626 | INFO | Camera connected | CameraID=1
+2026-12-17 15:19:25,845 | INFO | Manual camera configuration refresh requested
+2026-12-17 15:19:25,892 | INFO | Stopping disabled camera: CameraID=4
+2026-12-17 15:19:25,893 | INFO | Stopping camera | CameraID=4
+2026-12-17 15:19:25,922 | INFO | Capture thread stopped | CameraID=4
+2026-12-17 15:19:25,992 | INFO | Analytics thread stopped | CameraID=4
+2026-12-17 15:19:26,268 | INFO | Analytics engine closed for CameraID=4
+2026-12-17 15:19:26,269 | INFO | Camera completely stopped | CameraID=4
+2026-12-17 15:19:26,270 | INFO | Camera worker removed: CameraID=4
+2026-12-17 15:21:38,523 | INFO | Manual camera configuration refresh requested
+2026-12-17 15:21:38,567 | INFO | Camera enabled: CameraID=4
+2026-12-17 15:21:38,568 | INFO | Analytics engine initialized for CameraID=4
+2026-12-17 15:21:38,568 | INFO | Camera worker initialized | CameraID=4
+2026-12-17 15:21:38,569 | INFO | Capture thread started | CameraID=4
+2026-12-17 15:21:38,569 | INFO | Connecting camera | CameraID=4
+2026-12-17 15:21:38,571 | INFO | Analytics thread started | CameraID=4
+2026-12-17 15:21:38,571 | INFO | Camera started | CameraID=4
+2026-12-17 15:21:38,572 | INFO | Camera worker created: CameraID=4
+2026-12-17 15:21:40,085 | INFO | Camera connected | CameraID=4
+2026-12-17 15:22:03,700 | INFO | Manual camera configuration refresh requested
+2026-12-17 15:22:03,729 | INFO | Stopping disabled camera: CameraID=1
+2026-12-17 15:22:03,732 | INFO | Stopping camera | CameraID=1
+2026-12-17 15:22:03,792 | INFO | Capture thread stopped | CameraID=1
+2026-12-17 15:22:04,227 | INFO | Analytics thread stopped | CameraID=1
+2026-12-17 15:22:04,477 | INFO | Analytics engine closed for CameraID=1
+2026-12-17 15:22:04,477 | INFO | Camera completely stopped | CameraID=1
+2026-12-17 15:22:04,478 | INFO | Camera worker removed: CameraID=1
+2026-12-17 18:00:41,453 | INFO | NO-Mask

@@ -17,6 +17,7 @@ namespace AGPCameraAnalyzer.Interfaces
         Task<Dashboard> GetDashboardAsync(DateTime? countStartTime);
 
         Task<List<CameraEvent>> GetCameraEventsAsync(CameraEvent filters);
+        Task<List<Person>> GetEventPersonsAsync(int EventID);
 
         Task<bool> CloseCameraEvents(CameraEvent cameraEvent);
     }

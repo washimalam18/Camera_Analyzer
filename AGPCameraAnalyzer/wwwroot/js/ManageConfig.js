@@ -11,9 +11,16 @@ $(document).ready(function () {
     const config = window.cameraConfig || {};
 
     const form = document.getElementById("cameraConfigForm");
+    const drawCard = document.getElementById("drawCard");
 
     const lineSwitch = document.getElementById("EnableLineCrossing");
     const zoneSwitch = document.getElementById("EnableRestrictedZone");
+
+    const lineConfigBtn = document.getElementById("lineConfigBtn");
+    const zoneConfigBtn = document.getElementById("ZoneConfigBtn");
+
+    const lineRadio = document.getElementById("lineDraw");
+    const zoneRadio = document.getElementById("zoneDraw");
 
     const linePanel = document.getElementById("lineConfigPanel");
     const zonePanel = document.getElementById("restrictedZonePanel");
@@ -25,8 +32,7 @@ $(document).ready(function () {
     const initialLineConfig = config.lineConfig || "";
     const initialZoneConfig = config.zoneConfig || "";
 
-    console.log("ManageConfig.js loaded");
-    console.log("Camera ID:", config.cameraID);
+
 
     // ==========================================
     // COMMON FUNCTIONS
@@ -73,72 +79,101 @@ $(document).ready(function () {
         };
     }
 
-    function showPanel(panel, enabled) {
 
+
+    function showPanel(panel, enabled) {
         if (panel) {
-            panel.style.display = enabled ? "block" : "none";
+            panel.style.display = enabled ? "flex" : "none";
         }
     }
 
-    function parseConfig(value) {
+    function syncDrawPanels() {
+        const isLineEnabled = Boolean(lineSwitch?.checked);
+        const isZoneEnabled = Boolean(zoneSwitch?.checked);
 
+
+        if (isLineEnabled && isZoneEnabled) {
+            if (!lineRadio.checked && !zoneRadio.checked) {
+                lineRadio.checked = true;
+            }
+        }
+        else if (isLineEnabled) {
+            lineRadio.checked = true;
+        }
+        else if (isZoneEnabled) {
+            zoneRadio.checked = true;
+        }
+
+
+
+        const isLineSelected = isLineEnabled && lineRadio?.checked;
+        const isZoneSelected = isZoneEnabled && zoneRadio?.checked;
+
+        showPanel(linePanel, isLineSelected);
+        showPanel(zonePanel, isZoneSelected);
+    }
+
+    function syncDrawCard() {
+        const isLineEnabled = Boolean(lineSwitch && lineSwitch.checked);
+        const isZoneEnabled = Boolean(zoneSwitch && zoneSwitch.checked);
+        const anyEnabled = isLineEnabled || isZoneEnabled;
+
+        if (drawCard) {
+            drawCard.style.display = anyEnabled ? "" : "none";
+        }
+
+        if (lineConfigBtn) {
+            lineConfigBtn.style.display = isLineEnabled ? "" : "none";
+            if (!isLineEnabled && lineRadio && lineRadio.checked) {
+                lineRadio.checked = false;
+            }
+        }
+
+        if (zoneConfigBtn) {
+            zoneConfigBtn.style.display = isZoneEnabled ? "" : "none";
+            if (!isZoneEnabled && zoneRadio && zoneRadio.checked) {
+                zoneRadio.checked = false;
+            }
+        }
+
+        syncDrawPanels();
+    }
+
+    
+    if (lineSwitch) {
+        lineSwitch.addEventListener("change", syncDrawCard);
+    }
+
+    if (zoneSwitch) {
+        zoneSwitch.addEventListener("change", syncDrawCard);
+    }
+
+    if (lineRadio) {
+        lineRadio.addEventListener("change", syncDrawPanels);
+    }
+
+    if (zoneRadio) {
+        zoneRadio.addEventListener("change", syncDrawPanels);
+    }
+
+    // Initial state on page load
+    syncDrawCard();
+
+
+    function parseConfig(value) {
         if (!value) {
             return null;
         }
 
         try {
-
             return typeof value === "string"
                 ? JSON.parse(value)
                 : value;
-
         } catch (error) {
-
             console.error("Invalid configuration JSON:", error);
-
             return null;
         }
     }
-
-
-
-    // ==========================================
-    // ENABLE / DISABLE SWITCHES
-    // ==========================================
-
-    function updateFeaturePanels() {
-
-        const lineEnabled = lineSwitch
-            ? lineSwitch.checked
-            : false;
-
-        const zoneEnabled = zoneSwitch
-            ? zoneSwitch.checked
-            : false;
-
-        showPanel(linePanel, lineEnabled);
-        showPanel(zonePanel, zoneEnabled);
-    }
-
-    // Line Crossing switch
-    if (lineSwitch) {
-        lineSwitch.addEventListener("change", function () {
-            updateFeaturePanels();
-        });
-    }
-
-    // Restricted Zone switch
-    if (zoneSwitch) {
-        zoneSwitch.addEventListener("change", function () {
-            updateFeaturePanels();
-        });
-    }
-
-    // Set initial panel visibility when page loads
-    updateFeaturePanels();
-
-
-
 
 
     // ==========================================
@@ -180,9 +215,7 @@ $(document).ready(function () {
         // ==========================================
 
         function getReverseDirection(direction) {
-            return direction === "Side1ToSide2"
-                ? "Side2ToSide1"
-                : "Side1ToSide2";
+            return direction === "Side1ToSide2" ? "Side2ToSide1" : "Side1ToSide2";
         }
 
         function createConfiguredLine(line, index) {
@@ -193,6 +226,8 @@ $(document).ready(function () {
                 ...line,
 
                 line_id: line.line_id || `L${index + 1}`,
+
+                line_name: line.line_name || `Line ${index + 1}`,
 
                 enabled: line.enabled !== false,
 
@@ -238,6 +273,7 @@ $(document).ready(function () {
 
             return line;
         }
+
         function getDirectionText(direction) {
             return direction === "Side1ToSide2" ? "Side 1 → Side 2" : "Side 2 → Side 1";
         }
@@ -436,6 +472,8 @@ $(document).ready(function () {
 
                         line_id: line.line_id || `L${index + 1}`,
 
+                        line_name: line.line_name || `L${index + 1}`,
+
                         x1: line.x1,
                         y1: line.y1,
                         x2: line.x2,
@@ -507,11 +545,11 @@ $(document).ready(function () {
 
             container.innerHTML = `
                     <div class="card mb-3">
-                        <div class="card-header">
+                        <div class="card-header px-0">
                             <strong>Line Configurations</strong>
                         </div>
 
-                        <div class="card-body">
+                        <div class="card-body px-0">
 
                             ${lines.map(function (line, index) {
 
@@ -537,11 +575,19 @@ $(document).ready(function () {
                             return `
                                     <div class="row align-items-center mb-3">
 
-                                        <div class="col-md-1">
+                                        <div class="col-md-1 text-center">
                                             <strong>${line.line_id}</strong>
                                         </div>
 
-                                        <div class="col-md-2"><div class="form-check form-switch"><input class="form-check-input line-enabled" type="checkbox" id="lineEnabled_${index}" data-index="${index}" ${line.enabled !== false ? "checked" : ""} /><label class="form-check-label" for="lineEnabled_${index}">Enabled</label></div></div>
+                                        <div class="col-md-2 "><div class="form-check form-switch"><input class="form-check-input line-enabled" type="checkbox" id="lineEnabled_${index}" data-index="${index}" ${line.enabled !== false ? "checked" : ""} /><label class="form-check-label" for="lineEnabled_${index}">Enabled</label></div></div>
+
+                                         <div class="col-md-3">
+                                            <input type="text"
+                                                   class="form-control line-name"
+                                                   placeholder="Line name"
+                                                   data-index="${index}"
+                                                   value="${line.line_name || `Line ${index + 1}`}"/>
+                                        </div>
 
                                         <div class="col-md-3">
                                             <select class="form-select line-event-type"
@@ -590,8 +636,7 @@ $(document).ready(function () {
         // CHANGE EVENT TYPE / DIRECTION
         // ==========================================
 
-        const lineSettingsContainer =
-            document.getElementById("lineSettings");
+        const lineSettingsContainer = document.getElementById("lineSettings");
 
         if (lineSettingsContainer) {
 
@@ -602,7 +647,8 @@ $(document).ready(function () {
                 if (
                     !target.classList.contains("line-event-type") &&
                     !target.classList.contains("line-direction") &&
-                    !target.classList.contains("line-enabled")
+                    !target.classList.contains("line-enabled") &&
+                    !target.classList.contains("line-name")
                 ) {
                     return;
                 }
@@ -613,6 +659,10 @@ $(document).ready(function () {
                 if (!line) return;
 
                 if (target.classList.contains("line-enabled")) line.enabled = target.checked;
+
+                if (target.classList.contains("line-name")) {
+                    line.line_name = target.value.trim();
+                }
 
                 if (target.classList.contains("line-event-type")) {
 
@@ -801,6 +851,8 @@ $(document).ready(function () {
 
                         line_id: line.line_id || `L${index + 1}`,
 
+                        line_name: line.line_name || `L${index + 1}`,
+
                         enabled: line.enabled !== false,
 
                         event_type: line.event_type || "Entry",
@@ -911,7 +963,6 @@ $(document).ready(function () {
 
     let zoneImageLoaded = false;
 
-
     if (zoneCanvas) {
 
         zoneCanvas.width = canvasWidth;
@@ -956,9 +1007,13 @@ $(document).ready(function () {
 
                 zone_name: `Zone ${nextNumber}`,
 
+                enabled: true,
+
                 alert_enabled: true,
 
                 zone_type: "alert",
+
+                alert_rules: [],
 
                 dwell_time_enabled: false,
                 dwell_time_minutes: 15,
@@ -993,23 +1048,165 @@ $(document).ready(function () {
             return restrictedZones[currentZoneIndex] || null;
         }
 
+       
         // ==========================================
-        // ESCAPE HTML
+        // ALERT RULE HELPERS
         // ==========================================
 
-        function escapeZoneHtml(value) {
+        // Priority: High = 1, Mid = 2, Low = 3
+        function normalizePriority(priority) {
 
-            return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            const value = String(priority ?? "").toLowerCase();
 
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                }[char];
+            if (value === "1" || value === "high") return 1;
+            if (value === "3" || value === "low") return 3;
 
-            });
+            return 2;
+        }
+
+        // Supports the new array format and the older object format.
+        function getZoneAlertRules(zone) {
+
+            if (Array.isArray(zone.alert_rules)) {
+                return zone.alert_rules;
+            }
+
+            const old = zone.alert_rules || {};
+            const rules = [];
+
+            if (old.person_limit?.enabled || zone.person_limit_enabled) {
+                rules.push({
+                    type: "person_count",
+                    limit: old.person_limit?.limit ?? zone.person_limit ?? 10,
+                    priority: 2
+                });
+            }
+
+            if (old.dwell_time?.enabled || zone.dwell_time_enabled) {
+                rules.push({
+                    type: "dwell_time",
+                    minutes: old.dwell_time?.minutes ?? zone.dwell_time_minutes ?? 15,
+                    priority: 2
+                });
+            }
+
+            if (old.restricted_hours?.enabled || zone.restricted_hours_enabled) {
+                rules.push({
+                    type: "restricted_hours",
+                    start: old.restricted_hours?.start ?? zone.restricted_start ?? "22:00",
+                    end: old.restricted_hours?.end ?? zone.restricted_end ?? "06:00",
+                    priority: 3
+                });
+            }
+
+            return rules;
+        }
+
+        // ==========================================
+        // RENDER ALERT RULES FOR ONE ZONE
+        // ==========================================
+
+        function renderAlertRules(zone, zoneIndex) {
+
+            if (zone.zone_type === "private") return ``;
+
+            zone.alert_rules = getZoneAlertRules(zone);
+
+            const rulesHtml = zone.alert_rules.map(function (rule, ruleIndex) {
+
+                const priority = normalizePriority(rule.priority);
+
+                let valueHtml = "";
+
+                if (rule.type === "person_count") {
+                    valueHtml = `
+                        <label class="fw-semibold">Person limit</label>
+                        <input type="number" min="1"
+                               class="form-control rule-value-one"
+                               value="${Math.max(1, Number(rule.limit) || 10)}">
+                    `;
+                }
+                else if (rule.type === "dwell_time") {
+                    valueHtml = `
+                        <label class="fw-semibold">Minutes</label>
+                        <input type="number" min="0"
+                               class="form-control rule-value-one"
+                               value="${Math.max(0, Number(rule.minutes) || 15)}">
+                    `;
+                }
+                else {
+                    valueHtml = `
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="fw-semibold">From</label>
+                                <input type="time" class="form-control rule-value-start"
+                                       value="${rule.start || "22:00"}">
+                            </div>
+                            <div class="col-6">
+                                <label class="fw-semibold">Until</label>
+                                <input type="time" class="form-control rule-value-end"
+                                       value="${rule.end || "06:00"}">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="zone-alert-rule"
+                         data-zone-index="${zoneIndex}"
+                         data-rule-index="${ruleIndex}">
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="mb-1 col-lg-3">
+                                <label class="fw-semibold">Rule</label>
+                                <select class="form-select rule-type">
+                                    <option value="person_count" ${rule.type === "person_count" ? "selected" : ""}>People exceed limit</option>
+                                    <option value="dwell_time" ${rule.type === "dwell_time" ? "selected" : ""}>Person stays too long</option>
+                                    <option value="restricted_hours" ${rule.type === "restricted_hours" ? "selected" : ""}>Presence during restricted hours</option>
+                                </select>
+                            </div>
+
+                            <div class="col-lg-5  rule-value">
+                                ${valueHtml}
+                            </div>
+
+                            <div class="col-lg-2 col-md-2">
+                                <label class="fw-semibold">Priority</label>
+                                <select class="form-select rule-priority">
+                                    <option value="3" ${priority === 3 ? "selected" : ""}>Low</option>
+                                    <option value="2" ${priority === 2 ? "selected" : ""}>Mid</option>
+                                    <option value="1" ${priority === 1 ? "selected" : ""}>High</option>
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-2">
+                                <button type="button" class="btn btn-outline-danger remove-zone-rule">Remove</button>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+
+            }).join("");
+
+            return `
+                <hr />
+                <div class="mt-3 zone-alert-rules">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>Alert Rules</strong>
+                        <button type="button" class="btn btn-sm btn-outline-primary add-zone-rule"
+                                data-index="${zoneIndex}">
+                            <i class="bi bi-plus-circle"></i> Add Rule
+                        </button>
+                    </div>
+
+                    ${rulesHtml
+                        ? rulesHtml
+                        : '<div class="text-muted small">No alert rules configured. Click Add Rule to create one.</div> '
+                    }
+                </div>
+            `;
         }
 
         // ==========================================
@@ -1022,13 +1219,14 @@ $(document).ready(function () {
 
             if (!container) return;
 
-            // Show only completed zones
             const completedZones = restrictedZones
                 .map(function (zone, index) {
                     return { zone, index };
                 })
                 .filter(function (item) {
-                    return item.zone.closed === true;
+                    return item.zone.closed === true &&
+                        Array.isArray(item.zone.points) &&
+                        item.zone.points.length >= 3;
                 });
 
             if (completedZones.length === 0) {
@@ -1041,70 +1239,72 @@ $(document).ready(function () {
 
             container.innerHTML = `
                 <div class="card mb-3">
-
-                    <div class="card-header">
+                    <div class="card-header px-0">
                         <strong>Zone Configurations</strong>
                     </div>
 
-                    <div class="card-body">
-
+                    <div class="card-body px-0">
                         ${completedZones.map(function (item) {
 
                         const zone = item.zone;
-                        const zoneID = zone.zone_id;
                         const index = item.index;
-                        // const alertConfigButton = zone.zone_type === "private"
-                        //     ? ""
-                            //     : `<a class="btn btn-outline-primary w-100" href="${escapeZoneHtml(config.zoneConfigUrl + `&zoneID=${zoneID}`)}">Zone Config</a>`;
-                            const alertConfigButton = zone.zone_type === "private"
-                                ? ""
-                                : `<a class="btn btn-outline-primary w-100"
-                                      href="${escapeZoneHtml(`${config.zoneConfigUrl}&zoneID=${encodeURIComponent(zoneID)}`)}">
-                                      Zone Config
-                                   </a>`;
 
-                        return `
-                                <div class="border rounded p-3 mb-3">
-                                  <div class="row align-items-center mb-3">
+                            return `
+                                
+                                ${index ? '<hr />' : ''}
 
-                                    <div class="col-md-1">
-                                        <strong>
-                                            ${zone.zone_name || `Zone ${index + 1}`}
-                                        </strong>
-                                    </div>
+                                <div data-index="${index}">
 
-                                    <div class="col-md-2">
-                                        <div class="form-check form-switch">
-                                            <input class="form-check-input zone-enabled" type="checkbox" role="switch" id="zoneEnabled_${index}" data-index="${index}" ${zone.enabled !== false ? "checked" : ""} />
-                                            <label class="form-check-label" for="zoneEnabled_${index}">Enabled</label>
+                                    <div class="row align-items-center g-3">
+
+                                        <div class="col-md-1 text-center">
+                                            <strong>${zone.zone_id || `Zone ${index + 1}`}</strong>
                                         </div>
-                                    </div>
 
-                                    
+                                         
+                                        <div class="col-md-3">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input zone-enabled"
+                                                       type="checkbox" role="switch"
+                                                       id="zoneEnabled_${index}"
+                                                       data-index="${index}"
+                                                       ${zone.enabled !== false ? "checked" : ""}>
+                                                <label class="form-check-label" for="zoneEnabled_${index}">Enabled</label>
+                                            </div>
+                                        </div>
 
-                                    <div class="col-md-3">
-                                        <select class="form-select zone-type" id="zoneType_${index}" data-index="${index}">
-                                            <option value="private" ${zone.zone_type === "private" ? "selected" : ""}>Private Zone</option>
-                                            <option value="alert" ${zone.zone_type !== "private" ? "selected" : ""}>Alert Zone</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2 d-flex align-items-end">
-                                        ${alertConfigButton}
-                                    </div>
 
-                                  </div>
+                                        <div class="col-md-4">
+                                            <input type="text"
+                                                   class="form-control zone-name"
+                                                   placeholder="Zone name"
+                                                   data-index="${index}"
+                                                   value="${zone.zone_name || `Zone ${index + 1}`}"/>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <select class="form-select zone-type"
+                                                    id="zoneType_${index}"
+                                                    data-index="${index}">
+                                                <option value="private" ${zone.zone_type === "private" ? "selected" : ""}>Private Zone</option>
+                                                <option value="alert" ${zone.zone_type !== "private" ? "selected" : ""}>Alert Zone</option>
+                                            </select>
+                                        </div>
+
+                                    </div>
+                                   
+                                    ${renderAlertRules(zone, index)}
+
                                 </div>
                             `;
 
                     }).join("")}
-
-                    </div>
-                </div>
-            `;
+                            </div>
+                        </div>
+                    `;
 
             updateZoneConfig();
         }
-
 
 
         // ==========================================
@@ -1297,104 +1497,199 @@ $(document).ready(function () {
 
             if (!zoneConfigInput) return;
 
-            const config = {
-
+            const output = {
                 zone_count: restrictedZones.length,
-
                 zones: restrictedZones.map(function (zone) {
 
+                    const rules = getZoneAlertRules(zone).map(function (rule) {
+                        const normalized = { ...rule };
+                        normalized.priority = normalizePriority(normalized.priority);
+                        return normalized;
+                    });
+
+                    // Keep the in-memory object in sync with the serialized object.
+                    zone.alert_rules = rules;
+
                     return {
-
                         zone_id: zone.zone_id,
-
                         zone_name: zone.zone_name,
-
                         enabled: zone.enabled !== false,
-
                         zone_type: zone.zone_type === "private" ? "private" : "alert",
-
                         alert_enabled: zone.closed === true &&
                             zone.zone_type !== "private" && zone.alert_enabled !== false,
-
-                        alert_rules: Array.isArray(zone.alert_rules) ? zone.alert_rules : {
-                            dwell_time: {
-                                enabled: zone.dwell_time_enabled === true,
-                                minutes: Math.max(1, Number(zone.dwell_time_minutes) || 15)
-                            },
-                            restricted_hours: {
-                                enabled: zone.restricted_hours_enabled === true,
-                                start: zone.restricted_start || "22:00",
-                                end: zone.restricted_end || "06:00"
-                            }
-                        },
-
+                        alert_rules: rules,
                         closed: zone.closed === true,
-
                         points: (zone.points || []).map(function (point) {
-
                             return {
                                 x: Number(point.x),
                                 y: Number(point.y)
                             };
-
                         })
-
                     };
-
                 })
-
             };
 
             zoneConfigInput.value = restrictedZones.length > 0
-                ? JSON.stringify(config)
+                ? JSON.stringify(output)
                 : "";
         }
 
         // ==========================================
-        // ZONE SWITCH CHANGE HANDLER
+        // ZONE AND ALERT RULE EVENT HANDLERS
         // ==========================================
 
         if (zoneSettingsContainer) {
 
+            // Zone type, enabled state, rule type and priority.
+            // Zone name, type, enabled state, rule type and priority.
             zoneSettingsContainer.addEventListener("change", function (event) {
 
                 const target = event.target;
 
-                if (!target.classList.contains("zone-people-inside") &&
-                    !target.classList.contains("zone-type") &&
-                    !target.classList.contains("zone-enabled") &&
-                    !target.classList.contains("zone-dwell-enabled") &&
-                    !target.classList.contains("zone-dwell-minutes") &&
-                    !target.classList.contains("zone-hours-enabled") &&
-                    !target.classList.contains("zone-hours-start") &&
-                    !target.classList.contains("zone-hours-end")) {
+                // Save zone name
+                if (target.matches(".zone-name")) {
+
+                    const index = Number(target.dataset.index);
+                    const zone = restrictedZones[index];
+
+                    if (!zone) return;
+
+                    zone.zone_name = target.value.trim() || `Zone ${index + 1}`;
+
+                    updateZoneConfig();
+                    drawZoneCanvas();
                     return;
                 }
 
-                const index = Number(target.dataset.index);
+                // Zone enabled / type
+                if (target.matches(".zone-enabled, .zone-type")) {
 
-                const zone = restrictedZones[index];
+                    const index = Number(target.dataset.index);
+                    const zone = restrictedZones[index];
 
-                if (!zone || !zone.closed) return;
+                    if (!zone || !zone.closed) return;
 
-                if (target.classList.contains("zone-enabled")) zone.enabled = target.checked;
+                    if (target.matches(".zone-enabled")) {
+                        zone.enabled = target.checked;
+                    }
 
-                if (target.classList.contains("zone-type")) {
-                    zone.zone_type = target.value;
-                    zone.alert_enabled = target.value === "alert";
+                    if (target.matches(".zone-type")) {
+                        zone.zone_type = target.value === "private" ? "private" : "alert";
+                        zone.alert_enabled = zone.zone_type === "alert";
+                    }
+
                     renderZoneSettings();
+                    updateZoneConfig();
+                    return;
                 }
 
-                if (target.classList.contains("zone-dwell-enabled")) zone.dwell_time_enabled = target.checked;
-                if (target.classList.contains("zone-dwell-minutes")) zone.dwell_time_minutes = Math.max(1, Number(target.value) || 1);
-                if (target.classList.contains("zone-hours-enabled")) zone.restricted_hours_enabled = target.checked;
-                if (target.classList.contains("zone-hours-start")) zone.restricted_start = target.value || "22:00";
-                if (target.classList.contains("zone-hours-end")) zone.restricted_end = target.value || "06:00";
+                // Alert rules
+                const row = target.closest(".zone-alert-rule");
+                if (!row) return;
 
-                updateZoneConfig();
+                const zoneIndex = Number(row.dataset.zoneIndex);
+                const ruleIndex = Number(row.dataset.ruleIndex);
+                const zone = restrictedZones[zoneIndex];
+                const rule = zone?.alert_rules?.[ruleIndex];
 
+                if (!zone || !rule) return;
+
+                if (target.matches(".rule-type")) {
+
+                    const type = target.value;
+                    const priority = normalizePriority(rule.priority);
+
+                    zone.alert_rules[ruleIndex] =
+                        type === "person_count"
+                            ? { type, limit: 10, priority }
+                            : type === "dwell_time"
+                                ? { type, minutes: 15, priority }
+                                : { type, start: "22:00", end: "06:00", priority };
+
+                    renderZoneSettings();
+                    updateZoneConfig();
+                    return;
+                }
+
+                if (target.matches(".rule-priority")) {
+                    rule.priority = normalizePriority(target.value);
+                    updateZoneConfig();
+                }
             });
 
+            // Add and remove rules.
+            zoneSettingsContainer.addEventListener("click", function (event) {
+
+                const addButton = event.target.closest(".add-zone-rule");
+                const removeButton = event.target.closest(".remove-zone-rule");
+
+                if (addButton) {
+
+                    const index = Number(addButton.dataset.index);
+                    const zone = restrictedZones[index];
+
+                    if (!zone || zone.zone_type === "private") return;
+
+                    zone.alert_rules = getZoneAlertRules(zone);
+                    zone.alert_rules.push({
+                        type: "person_count",
+                        limit: 10,
+                        priority: 2
+                    });
+
+                    renderZoneSettings();
+                    updateZoneConfig();
+                    return;
+                }
+
+                if (removeButton) {
+
+                    const row = removeButton.closest(".zone-alert-rule");
+                    const zoneIndex = Number(row.dataset.zoneIndex);
+                    const ruleIndex = Number(row.dataset.ruleIndex);
+                    const zone = restrictedZones[zoneIndex];
+
+                    if (!zone || !Array.isArray(zone.alert_rules)) return;
+
+                    zone.alert_rules.splice(ruleIndex, 1);
+                    renderZoneSettings();
+                    updateZoneConfig();
+                }
+            });
+
+            // Update numeric and time values while typing.
+            zoneSettingsContainer.addEventListener("input", function (event) {
+
+                const row = event.target.closest(".zone-alert-rule");
+                if (!row) return;
+
+                const zoneIndex = Number(row.dataset.zoneIndex);
+                const ruleIndex = Number(row.dataset.ruleIndex);
+                const zone = restrictedZones[zoneIndex];
+                const rule = zone?.alert_rules?.[ruleIndex];
+
+                if (!rule) return;
+
+                if (event.target.matches(".rule-value-one")) {
+
+                    const value = Number(event.target.value);
+
+                    if (rule.type === "person_count") {
+                        rule.limit = Math.max(1, value || 1);
+                    }
+                    else if (rule.type === "dwell_time") {
+                        rule.minutes = Math.max(0, value || 0);
+                    }
+                }
+                else if (event.target.matches(".rule-value-start")) {
+                    rule.start = event.target.value;
+                }
+                else if (event.target.matches(".rule-value-end")) {
+                    rule.end = event.target.value;
+                }
+
+                updateZoneConfig();
+            });
         }
 
         // ==========================================
@@ -1601,7 +1896,7 @@ $(document).ready(function () {
 
                         zone_type: zone.zone_type || (zone.alert_enabled === false ? "private" : "alert"),
 
-                        alert_rules: Array.isArray(zone.alert_rules) ? zone.alert_rules : null,
+                        alert_rules: Array.isArray(zone.alert_rules) ? zone.alert_rules : zone.alert_rules,
 
                         dwell_time_enabled: zone.alert_rules?.dwell_time?.enabled === true,
                         dwell_time_minutes: zone.alert_rules?.dwell_time?.minutes ?? zone.dwell_time_minutes ?? 15,
@@ -1640,6 +1935,8 @@ $(document).ready(function () {
                     alert_enabled: true,
 
                     zone_type: "alert",
+
+                    alert_rules: [],
 
                     dwell_time_enabled: false,
                     dwell_time_minutes: 15,
@@ -1700,7 +1997,6 @@ $(document).ready(function () {
         }
 
     }
-
 
 
 

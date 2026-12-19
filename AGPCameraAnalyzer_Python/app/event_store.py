@@ -8,15 +8,16 @@ import threading
 import time
 import cv2
 from datetime import datetime
-
 import numpy as np
-
+from app.face import compare_face
 from helpers.db_helper import get_db_connection
 from config.config import (
     SNAPSHOT_ENTRY_DIR,
     SNAPSHOT_EXIT_DIR,
     SNAPSHOT_RESTRICTED_DIR,
+    DB_ENCRYPTED_CONNECTION_STRING,
 )
+
 
 
 logger = logging.getLogger(__name__)
@@ -201,8 +202,11 @@ class EventStore:
         try:
             persons = event.get("Persons", [])
             frame = event.get("Frame")
+            compantID = event.get("CompanyID", 0)
+            siteID = event.get("SiteID", 0)
 
             face_ids = []
+            face_types = []
 
             for person in persons:
                 track_id = person.get("TrackID")
@@ -210,22 +214,31 @@ class EventStore:
                 if track_id is None:
                     continue
 
-                face_ids.append(track_id)
-                # TODO: Implement face recognition for this person
-                # face_id = await self.recognize_face(person, frame)
+                person_crop = self._extract_person_crop(frame, person)
 
-                # if face_id is not None:
-                #     face_ids.append(face_id)
+                if person_crop is None:
+                    continue
 
-            if face_ids:
-                self._save_event_face_ids(created_event_id,face_ids)
+                
+                result = compare_face(person_crop, None, DB_ENCRYPTED_CONNECTION_STRING, compantID, siteID, "cameraAnalyzer", 0, 0, Liveness = False)
+
+                face_id = result.get("id", 0)
+                face_type = result.get("type", 0)
+
+                face_ids.append(int(face_id))
+                face_types.append(int(face_type))
+
+
+
+            if face_ids :
+                self._save_event_face_ids(created_event_id, face_ids, face_types)
             
 
         except Exception:
             logger.exception("Face recognition failed")
 
 
-    def _save_event_face_ids(self, created_event_id, face_ids):
+    def _save_event_face_ids(self, created_event_id, face_ids, face_types):
         conn = None
 
         try:
@@ -236,11 +249,13 @@ class EventStore:
                 """
                 EXEC Camera_SaveEventFaceID
                     @CameraEventID = ?,
-                    @FaceID = ?
+                    @FaceID = ?,
+                    @FaceType = ?
                 """,
                 (
                     created_event_id,
-                    ",".join(map(str, face_ids))
+                    ",".join(map(str, face_ids)),
+                    ",".join(map(str, face_types)),
                 )
             )
 
@@ -250,6 +265,18 @@ class EventStore:
             if conn:
                 conn.close()
 
+    def _extract_person_crop(self, frame, person):
+        h, w = frame.shape[:2]
+
+        x1 = max(0, int(person["X1"]))
+        y1 = max(0, int(person["Y1"]))
+        x2 = min(w, int(person["X2"]))
+        y2 = min(h, int(person["Y2"]))
+
+        if x2 <= x1 or y2 <= y1:
+            return None
+
+        return frame[y1:y2, x1:x2].copy()
 
     # STOP EVENT PROCESSOR
     def stop(self):

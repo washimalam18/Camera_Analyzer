@@ -7,17 +7,10 @@
 
 }
 
-<div class="container-fluid mt-4">
-
-    <!-- HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h3 class="mb-1">Alerts</h3>
-        </div>
-    </div>
+<div class="">
 
     <!-- FILTERS -->
-    <div class="card shadow-sm mb-3">
+    <div class="card shadow-sm">
         <div class="card-body">
 
             <form asp-action="FilterAlerts" method="post">
@@ -28,7 +21,7 @@
 
                     <!-- STATUS -->
                     <div class="col-md-2">
-                        <label class="form-label">Status</label>
+                        <label class="form-label"> <strong>Status</strong> </label>
 
                         <select name="StatusFilter" class="form-select">
                             <option value="-1" selected="@(filters.StatusFilter == -1)">All</option>
@@ -39,8 +32,8 @@
 
                     <!-- EVENT TYPE -->
                     <div class="col-md-2">
-                        <label class="form-label">Event Type</label>
-
+                     
+                        <label class="form-label"> <strong>Event Type</strong> </label>
                         <select name="EventTypeFilter" class="form-select">
                             <option value="-1" selected="@(filters.EventTypeFilter == -1)">All Events</option>
                             <option value="0" selected="@(filters.EventTypeFilter == 0)">Entry</option>
@@ -53,8 +46,7 @@
 
                     <!-- PRIORITY -->
                     <div class="col-md-2">
-                        <label class="form-label">Priority</label>
-
+                        <label class="form-label"> <strong>Priority</strong> </label>
                         <select name="EventPriorityFilter" class="form-select">
                             <option value="0" selected="@(filters.EventPriorityFilter == 0)">All Priorities</option>
                             <option value="1" selected="@(filters.EventPriorityFilter == 3)">High</option>
@@ -65,8 +57,8 @@
 
                     <!-- FROM DATE -->
                     <div class="col-md-2">
-                        <label class="form-label">From Date</label>
-
+ 
+                        <label class="form-label"> <strong>From Date</strong> </label>
                         <input type="date"
                                name="FromDate"
                                class="form-control"
@@ -75,8 +67,7 @@
 
                     <!-- TO DATE -->
                     <div class="col-md-2">
-                        <label class="form-label">To Date</label>
-
+                        <label class="form-label"> <strong>To Date</strong> </label>
                         <input type="date"
                                name="ToDate"
                                class="form-control"
@@ -125,8 +116,7 @@
                     @if (Model == null || !Model.Any())
                     {
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-5">
-                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            <td colspan="8" class="text-center text-muted py-2">
                                 No camera events found.
                             </td>
                         </tr>
@@ -271,7 +261,6 @@
             <!-- MODAL HEADER -->
             <div class="modal-header">
                 <h5 class="modal-title" id="eventDetailsModalLabel">
-                    <i class="bi bi-camera-video me-2"></i>
                     Event Details
                 </h5>
 
@@ -328,6 +317,13 @@
                         <!-- RIGHT SIDE: REMARK + BUTTON (2 COLUMNS) -->
                         <div class="col-md-3">
 
+                            <label class="form-label fw-semibold">
+                                    Person's
+                            </label>
+                            <div id="persons" class="mb-2">
+                                  
+                            </div>
+
                             <label for="modalRemark"
                                    class="form-label fw-semibold">
                                    Remark
@@ -375,11 +371,43 @@
             const modal = document.getElementById("eventDetailsModal");
 
             modal.addEventListener("show.bs.modal", function (event) {
-
+                
                 const button = event.relatedTarget;
                 if (!button) return;
 
                 const data = button.dataset;
+                const eventId = button.dataset.eventId;
+
+                $.ajax({
+                        url: '/Camera/AlertPersons',
+                        type: 'GET',
+                        data: { EventID: eventId },
+
+                        success: function (response) {
+
+                            if (!response.success || !response.data) {
+                                console.error("Event not found");
+                                return;
+                            }
+
+                            let personsHtml = '';
+
+                            response.data.forEach((person, index) => {
+
+                                const name = person.name ? `${person.name} (${person.type ?? ''})` : 'Unknown';
+
+                                personsHtml += `
+                                    <div class="person-item">
+                                        <span> P${index + 1} - ${name} </span>
+                                    </div>
+                                `;
+                            });
+
+                            $("#persons").html(personsHtml);
+                        }
+                });
+
+                
 
                 // SNAPSHOT
                 const image = document.getElementById("modalEventImage");

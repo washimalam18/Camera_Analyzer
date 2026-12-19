@@ -153,55 +153,13 @@ public class CameraController : Controller
         return RedirectToAction(nameof(CameraList));
     }
 
-    [HttpGet]
-    public async Task<IActionResult> ZoneConfig(int cameraID, string zoneID)
-    {
-        var config = await _cameraRepository.GetByCameraIDAsync(cameraID);
-        if (config == null) return NotFound();
+    
 
-        ViewBag.ZoneID = zoneID; 
-        return View(new CameraZoneAlert
-        {
-            CameraID = cameraID,
-            CameraName = config.CameraName,
-            RestrictedZoneConfig = config.RestrictedZoneConfig
-        });
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> ZoneConfig(CameraZoneAlert model)
-    {
-        if (string.IsNullOrWhiteSpace(model.RestrictedZoneConfig))
-        {
-            ModelState.AddModelError(nameof(model.RestrictedZoneConfig), "Save the camera configuration and draw at least one zone first.");
-            return View(model);
-        }
-
-        try
-        {
-            using var json = System.Text.Json.JsonDocument.Parse(model.RestrictedZoneConfig);
-            if (!json.RootElement.TryGetProperty("zones", out var zones) || zones.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw new System.Text.Json.JsonException("Zone list is missing.");
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            ModelState.AddModelError(nameof(model.RestrictedZoneConfig), "Zone rules are invalid. Reload the page and try again.");
-            return View(model);
-        }
-
-        var config = await _cameraRepository.GetByCameraIDAsync(model.CameraID);
-        if (config == null) return NotFound();
-
-        config.RestrictedZoneConfig = model.RestrictedZoneConfig;
-        await _cameraRepository.SaveConfigAsync(config);
-
-        return RedirectToAction("ManageConfig", "Camera", new { model.CameraID });
-    }
-
+    
 
 
     [HttpGet]
-    public async Task<IActionResult> GetDashbord(DateTime? countStartTime)
+    public async Task<IActionResult> GetDashbord(DateTime? countStartTime, int AlertFilterPriority = 0)
     {
         var model = await _cameraRepository.GetDashboardAsync(countStartTime);
 
@@ -210,9 +168,9 @@ public class CameraController : Controller
         {
             StatusFilter = 0,
             EventTypeFilter = -1,
-            EventPriorityFilter = 0,
-            FromDate = countStartTime?.Date ?? DateTime.Today,
-            ToDate = DateTime.Today
+            EventPriorityFilter = AlertFilterPriority,
+            FromDate = countStartTime ?? DateTime.Today,
+            ToDate = DateTime.Today.AddDays(1)
         };
 
         model.RecentAlerts = await LoadAlertResults(filter);
@@ -251,6 +209,20 @@ public class CameraController : Controller
         ViewBag.Filters = filters;
 
         return View("Alert", result);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AlertPersons(int EventID)
+    {
+        
+        var result = await _cameraRepository.GetEventPersonsAsync(EventID);
+       
+        return Json(new
+        {
+            success = true,
+            data = result
+        });
+
     }
 
 

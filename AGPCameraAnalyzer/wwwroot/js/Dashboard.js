@@ -1,12 +1,20 @@
 ﻿
 async function updateCamera(cameraId) {
-    return;
+   
     const statusElement = document.getElementById(
         `camera-status-${cameraId}`
     );
 
     const countElement = document.getElementById(
         `person-count-${cameraId}`
+    );
+
+    const streamElement = document.getElementById(
+        `camera-stream-${cameraId}`
+    );
+
+    const offlineElement = document.getElementById(
+        `camera-offline-${cameraId}`
     );
 
     try {
@@ -19,8 +27,7 @@ async function updateCamera(cameraId) {
 
             const statusData = await statusResponse.json();
 
-            const isOnline =
-                statusData.IsRunning ?? statusData.IsRunning ?? false;
+            const isOnline = statusData.IsRunning ?? false;
 
             statusElement.innerHTML = isOnline
                 ? '<i class="bi bi-circle-fill"></i> ONLINE'
@@ -29,6 +36,14 @@ async function updateCamera(cameraId) {
             statusElement.className = isOnline
                 ? 'camera-status text-success'
                 : 'camera-status text-danger';
+
+            streamElement.style.display = isOnline
+                ? "block"
+                : "none";
+
+            offlineElement.style.display = isOnline
+                ? "none"
+                : "flex";
         }
 
         // PERSON COUNT
@@ -79,8 +94,7 @@ async function updateCamera(cameraId) {
 
                     const zoneName = document.createElement("span");
                     zoneName.className = "text-muted";
-                    zoneName.innerHTML =
-                        `<i class="bi bi-bounding-box me-1"></i>`;
+                    zoneName.innerHTML =``;
 
                     zoneName.appendChild(
                         document.createTextNode(zone.ZoneName || zone.ZoneID)
@@ -110,6 +124,9 @@ async function updateCamera(cameraId) {
 
         statusElement.className =
             'camera-status text-danger';
+
+        streamElement.style.display = "none";
+        offlineElement.style.display = "flex";
     }
 }
 
@@ -238,7 +255,7 @@ async function loadCounts() {
         showCountSince(countStartTime);
 
         const response = await fetch(
-            `/Camera/GetDashbord?countStartTime=${encodeURIComponent(countStartTime)}`
+            `/Camera/GetDashbord?countStartTime=${encodeURIComponent(countStartTime)}&AlertFilterPriority=${selectedAlertFilter}`
         );
 
         if (!response.ok) {
@@ -256,11 +273,18 @@ async function loadCounts() {
         document.getElementById("totalAlerts").textContent =
             Number(model.totalAlerts ?? 0).toLocaleString("en-IN");
 
-        // Store latest alerts
-        recentAlerts = model.recentAlerts ?? [];
+        // Filter by starting date/time
+        const startTime = new Date(countStartTime);
 
-        // Apply currently selected filter
-        alertFilter(selectedAlertFilter);
+        recentAlerts = (model.recentAlerts ?? []).filter(item => {
+            const createdOn = new Date(item.createdOn);
+
+            return !isNaN(createdOn.getTime()) &&
+                createdOn >= startTime;
+        });
+
+        renderRecentAlerts(recentAlerts);
+
 
     } catch (error) {
         console.error("Dashboard loading error:", error);
@@ -268,7 +292,7 @@ async function loadCounts() {
 }
 
 function alertFilter(type) {
-
+    
     selectedAlertFilter = [0, 1, 2, 3].includes(Number(type))
         ? Number(type)
         : 0;
@@ -281,13 +305,9 @@ function alertFilter(type) {
         btn.classList.toggle("active", isActive);
     });
 
-    const filteredAlerts = selectedAlertFilter === 0
-        ? recentAlerts
-        : recentAlerts.filter(
-            item => Number(item.eventPriority) === selectedAlertFilter
-        );
-
-    renderRecentAlerts(filteredAlerts);
+    
+    loadCounts();
+    
 }
 
 function renderRecentAlerts(alerts) {

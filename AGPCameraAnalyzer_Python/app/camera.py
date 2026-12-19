@@ -238,6 +238,7 @@ class CameraWorker:
 
                 try:
                     frame = self.frame_queue.get(timeout=0.5)
+                    # print(f"Camera={self.camera_id} | QueueSize={self.frame_queue.qsize()}")
 
                 except queue.Empty:
                     continue
@@ -250,7 +251,7 @@ class CameraWorker:
                     annotated_frame, analytics_result = self.analytics.process_frame(frame)
 
                     _ms = (time.perf_counter() - _start) * 1000
-                    logger.debug("Camera=%s | Analytics=%.2f ms", self.camera_id, _ms)
+                    # print(f"Camera={self.camera_id} | Analytics={_ms:.2f} ms")
 
                     if self.stop_event.is_set():
                         break

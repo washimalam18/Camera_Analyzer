@@ -64,3 +64,4 @@ Press: CTRL + C
         CREATE Camera_CloseEvent
         CREATE Camera_GetEvents
         CREATE Camera_SaveEventFaceID
+        CREATE Camera_GetEventPersons
